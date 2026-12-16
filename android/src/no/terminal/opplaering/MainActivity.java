@@ -20,12 +20,13 @@ public class MainActivity extends Activity {
   private static final int EXPORT = 1, IMPORT = 2, CAMERA = 3, PICK = 4, MAX = 5_000_000, MAX_PHOTO = 15_000_000;
   private static final String HOST = "appassets.androidplatform.net", HOME = "https://" + HOST + "/index.html";
   private WebView web;
+  private FrameLayout bars;
   private AtomicFile store;
   private String pending;
 
   // ---------- Oppdatering: samme oppsett som i Ball Brain. Siste utgave på GitHub har «Bygg <nummer>» i beskrivelsen.
   private static final String LATEST = "https://api.github.com/repos/Craszus/maritim-truck/releases/latest", FILES = "https://github.com/Craszus/maritim-truck/releases/download/";
-  private String apkUrl, apkSha; private long checked; private volatile boolean loading; private boolean waiting;
+  private String apkUrl, apkSha; private volatile long checked; private volatile boolean loading; private boolean waiting;
 
   @SuppressWarnings("deprecation") private int build() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; } }
 
@@ -54,6 +55,7 @@ public class MainActivity extends Activity {
         c.disconnect();
       } catch (Exception e) { ok = false; }
       if (found == 0 && !loading) Kamera.apk(this).delete();
+      if (!ok) checked = System.currentTimeMillis() - 6 * 3600_000L + 60_000L; // uten nett: prøv igjen neste gang appen vises
       final int n = found; final boolean fine = ok;
       runOnUiThread(() -> js("window.updateFound&&updateFound(" + n + "," + fine + "," + asked + ")"));
     }).start();
@@ -184,6 +186,7 @@ public class MainActivity extends Activity {
     if (state != null) pending = state.getString("pending");
     FrameLayout root = new FrameLayout(this);
     root.setBackgroundColor(getColor(R.color.sea));
+    bars = root;
     web = new WebView(this);
     root.addView(web);
     if (Build.VERSION.SDK_INT >= 30) root.setOnApplyWindowInsetsListener((v, in) -> {
@@ -196,6 +199,14 @@ public class MainActivity extends Activity {
     web.getSettings().setDomStorageEnabled(true);
     web.getSettings().setAllowFileAccess(false);
     web.addJavascriptInterface(new Bridge(), "AndroidApp");
+    web.setWebChromeClient(new WebChromeClient() { // Posisjonen brukes bare til prikken på kartet, og lagres ikke
+      @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+        if (!("https://" + HOST).equals(origin.replaceAll("/$", ""))) { cb.invoke(origin, false, false); return; }
+        if (located()) { cb.invoke(origin, true, false); return; }
+        geo = cb; geoOrigin = origin;
+        requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, 5);
+      }
+    });
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         if ("tel".equals(r.getUrl().getScheme())) start(new Intent(Intent.ACTION_DIAL, r.getUrl()), 0);
@@ -214,6 +225,13 @@ public class MainActivity extends Activity {
       }
     });
     web.loadUrl(HOME);
+  }
+
+  private GeolocationPermissions.Callback geo; private String geoOrigin;
+  private boolean located() { return checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED; }
+  @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
+    super.onRequestPermissionsResult(code, p, g);
+    if (code == 5 && geo != null) { geo.invoke(geoOrigin, located(), false); geo = null; }
   }
 
   @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putString("pending", pending); }
@@ -275,6 +293,9 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public void exportData(String s) {
       runOnUiThread(() -> { pending = s; start(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, "maritim-truck-innhold.zip"), EXPORT); });
+    }
+    @JavascriptInterface public void setBar(int r, int g, int b) {
+      runOnUiThread(() -> { int c = Color.rgb(r & 255, g & 255, b & 255); bars.setBackgroundColor(c); getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c); });
     }
     @JavascriptInterface public int version() { return build(); }
     @JavascriptInterface public void checkUpdate(boolean asked) { runOnUiThread(() -> MainActivity.this.checkUpdate(asked)); }

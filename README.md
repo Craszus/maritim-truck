@@ -14,13 +14,17 @@ Krever Android 8 eller nyere.
 
 Appen ser etter en ny utgave på GitHub når den starter. Den leser «Bygg <nummer>» i beskrivelsen av siste utgave, sjekker SHA-256 og lar Android installere. Dette krever at repoet er offentlig.
 
+## Tillatelser
+
+Appen spør om posisjon først når du trykker på posisjonsknappen. Posisjonen brukes bare til prikken på kartet og lagres ikke.
+
 ## Viktig
 
 Plasseringen av depoter, kjøreruter og enkelte bygg er omtrentlig. Oppslag og instrukser på terminalen gjelder alltid først.
 
 ## Bygge selv
 
-Krever Android SDK (platform 36, build-tools 36.0.0), Java og Python, i Git Bash: `VERSION=29 bash android/build.sh`. Skriptet lager en ny signeringsnøkkel hvis den mangler. En app signert med en annen nøkkel kan ikke oppdatere en installert utgave.
+Krever Android SDK (platform 36, build-tools 36.0.0), Java og Python, i Git Bash: `VERSION=30 bash android/build.sh`. Skriptet lager en ny signeringsnøkkel hvis den mangler. En app signert med en annen nøkkel kan ikke oppdatere en installert utgave.
 
 ## Kilder
 

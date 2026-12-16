@@ -210,10 +210,10 @@ public class MainActivity extends Activity {
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         if ("tel".equals(r.getUrl().getScheme())) start(new Intent(Intent.ACTION_DIAL, r.getUrl()), 0);
-        else if (r.hasGesture() && "https".equals(r.getUrl().getScheme()) && !HOST.equals(r.getUrl().getHost())) start(new Intent(Intent.ACTION_VIEW, r.getUrl()), 0); // Googles vilkår o.l. åpnes i nettleseren
+        else if (r.hasGesture() && "https".equals(r.getUrl().getScheme()) && !HOST.equals(r.getUrl().getHost())) start(new Intent(Intent.ACTION_VIEW, r.getUrl()), 0); // lenker åpnes i nettleseren
         return !(HOME.equals(r.getUrl().toString().split("#")[0])); // Appen viser aldri andre sider
       }
-      // Appens egen side ligger i APK-en, men har en fast nettadresse slik at Google-nøkkelen kan begrenses til den
+      // Appens egen side ligger i APK-en, men har en fast nettadresse
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         if (!HOST.equals(r.getUrl().getHost())) return null;
         try { if ("/index.html".equals(r.getUrl().getPath())) return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));

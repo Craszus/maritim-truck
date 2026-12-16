@@ -1,6 +1,6 @@
 # Maritim Truck
 
-Opplæringsapp for nyansatte på Alnabru godsterminal: kart med spor, bygg, depoter og gangveier, tog, glosser, utstyr, skift og kontakter. Virker uten nett.
+Opplæringsapp for nyansatte på Alnabru godsterminal: kart med spor, bygg, depoter og gangveier, tog, guider for henger og lasting av tog, glosser, utstyr, skift og kontakter. Virker uten nett.
 
 ## Installere på Android
 
@@ -24,7 +24,7 @@ Plasseringen av depoter, kjøreruter og enkelte bygg er omtrentlig. Oppslag og i
 
 ## Bygge selv
 
-Krever Android SDK (platform 36, build-tools 36.0.0), Java og Python, i Git Bash: `VERSION=31 bash android/build.sh`. Skriptet lager en ny signeringsnøkkel hvis den mangler. En app signert med en annen nøkkel kan ikke oppdatere en installert utgave.
+Krever Android SDK (platform 36, build-tools 36.0.0), Java og Python, i Git Bash: `VERSION=32 bash android/build.sh`. Skriptet lager en ny signeringsnøkkel hvis den mangler. En app signert med en annen nøkkel kan ikke oppdatere en installert utgave.
 
 ## Kilder
 

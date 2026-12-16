@@ -10,17 +10,21 @@ Opplæringsapp for nyansatte på Alnabru godsterminal: kart med spor, bygg, depo
 
 Krever Android 8 eller nyere.
 
+## Oppdatering
+
+Appen ser etter en ny utgave på GitHub når den starter. Den leser «Bygg <nummer>» i beskrivelsen av siste utgave, sjekker SHA-256 og lar Android installere. Dette krever at repoet er offentlig.
+
 ## Viktig
 
 Plasseringen av depoter, kjøreruter og enkelte bygg er omtrentlig. Oppslag og instrukser på terminalen gjelder alltid først.
 
 ## Bygge selv
 
-Krever Android SDK (platform 36, build-tools 36.0.0), Java og Python, i Git Bash: `VERSION=28 bash android/build.sh`. Skriptet lager en ny signeringsnøkkel hvis den mangler. En app signert med en annen nøkkel kan ikke oppdatere en installert utgave.
+Krever Android SDK (platform 36, build-tools 36.0.0), Java og Python, i Git Bash: `VERSION=29 bash android/build.sh`. Skriptet lager en ny signeringsnøkkel hvis den mangler. En app signert med en annen nøkkel kan ikke oppdatere en installert utgave.
 
 ## Kilder
 
 - Kartdata: © OpenStreetMap-bidragsytere, ODbL (openstreetmap.org/copyright)
 - Bygningstyper: Kartverket, Matrikkelen
 - Spornavn, lengder, depoter og sikkerhetsregler: Bane NOR
-- Utstyrsbilder: KI-laget. Der et foto er brukt som mal, står fotograf og lisens under bildet i appen.
+- Utstyrsbilder: KI-laget. Der et foto er brukt som mal, står fotograf og lisens bak sirkelen med ! på bildet. Disse bildene deles under samme lisens (CC BY-SA).

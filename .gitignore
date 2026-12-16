@@ -1,0 +1,6 @@
+android/out/
+android/assets/index.html
+signing.*
+*.jks
+*.apk
+*.idsig

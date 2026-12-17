@@ -24,7 +24,7 @@ Plasseringen av depoter, kjøreruter og enkelte bygg er omtrentlig. Oppslag og i
 
 ## Bygge selv
 
-Krever Android SDK (platform 36, build-tools 36.0.0), Java og Python, i Git Bash: `VERSION=38 bash android/build.sh`. Skriptet lager en ny signeringsnøkkel hvis den mangler. En app signert med en annen nøkkel kan ikke oppdatere en installert utgave.
+Krever Android SDK (platform 36, build-tools 36.0.0), Java og Python, i Git Bash: `VERSION=39 bash android/build.sh`. Skriptet lager en ny signeringsnøkkel hvis den mangler. En app signert med en annen nøkkel kan ikke oppdatere en installert utgave.
 
 ## Kilder
 

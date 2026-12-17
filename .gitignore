@@ -4,3 +4,4 @@ signing.*
 *.jks
 *.apk
 *.idsig
+android/assets/fly_*

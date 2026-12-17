@@ -3,6 +3,7 @@
 set -e; cd "$(dirname "$0")"; VERSION=${VERSION:-1}
 S="$(cygpath -m "$ANDROID_HOME")"; B="$S/build-tools/36.0.0"; J="$S/platforms/android-36/android.jar"
 rm -rf out; mkdir -p out/classes out/gen
+rm -rf assets/flyfoto; rm -f assets/fly_*.webp; for f in ../flyfoto/*.webp; do [ -e "$f" ] && cp "$f" "assets/fly_$(basename "$f")"; done
 python - <<'P'
 s=open('../index.html',encoding='utf-8').read()
 import re

@@ -185,7 +185,7 @@ public class MainActivity extends Activity {
     store = new AtomicFile(new File(getFilesDir(), "innhold.json"));
     if (state != null) pending = state.getString("pending");
     FrameLayout root = new FrameLayout(this);
-    root.setBackgroundColor(getColor(R.color.sea));
+    root.setBackgroundColor(getColor(R.color.logo));
     bars = root;
     web = new WebView(this);
     root.addView(web);
@@ -218,6 +218,7 @@ public class MainActivity extends Activity {
         if (!HOST.equals(r.getUrl().getHost())) return null;
         try { if ("/index.html".equals(r.getUrl().getPath())) return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
           String p = String.valueOf(r.getUrl().getPath());
+          if (p.matches("/flyfoto/[0-9]+_[0-9]+_[0-9]+\\.webp")) return new WebResourceResponse("image/webp", null, getAssets().open("fly_" + p.substring(9)));
           if (p.startsWith("/bilder/") && p.endsWith(".jpg") && photoId(p.substring(8, p.length() - 4)) && photo(p.substring(8, p.length() - 4)).exists())
             return new WebResourceResponse("image/jpeg", null, new FileInputStream(photo(p.substring(8, p.length() - 4))));
         } catch (IOException e) { }

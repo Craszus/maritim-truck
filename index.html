@@ -436,10 +436,10 @@ function solids(){const l=[],add=(a,z0,z1,c,extra)=>{if(area2(a)<0){const b=[];f
  for(let i=0;i<M.P.length;i+=2)l.push({tree:1,x:M.P[i],y:M.P[i+1],R:16,d:prj(M.P[i],M.P[i+1])[1],h:.8+hash(M.P[i],M.P[i+1])*.6});
  return l.sort((a,b)=>a.d-b.d)}
 function useLook(v){const full=vb&&look!=='3d'&&vb.u>1.7;setLook(v);col=null;done=null;if(mt)vb=null;else if(full&&v==='3d')vb={x:880,y:420,u:1.1};draw()}
-const OV=1.6; // lerretet er større enn utsnittet, så man kan dra uten å se kanten
+const OV=1.6,cvz=(a,b)=>{if(look==='3d')return[a*OV,b*OV];const d=Math.hypot(a,b)*1.3;return[d,d]}; // lerretet er større enn utsnittet, så man kan dra uten å se kanten
 function paint(){
  clearTimeout(timer);timer=0;const m=$('#map');if(!m||!vb)return;
- const w=m.clientWidth*OV,h=m.clientHeight*OV,r=Math.min(devicePixelRatio||1,2,Math.sqrt(4.2e6/(w*h))),u=vb.u,k=r/u,W=Math.round(w*r),H=Math.round(h*r),c=cx,C=MAP;
+ const[w,h]=cvz(m.clientWidth,m.clientHeight),r=Math.min(devicePixelRatio||1,2,Math.sqrt(4.2e6/(w*h))),u=vb.u,k=r/u,W=Math.round(w*r),H=Math.round(h*r),c=cx,C=MAP;
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv.style.width=w+'px';cv.style.height=h+'px'}
  const[px,py]=prj(vb.x,vb.y),VX=px-w*u/2,VY=py-h*u/2,d3=look==='3d',Q=[[0,0],[w,0],[0,h],[w,h]].map(([a,b])=>inv(VX+a*u,VY+b*u)),lo=i=>Math.min(...Q.map(q=>q[i])),hi=i=>Math.max(...Q.map(q=>q[i])),X=lo(0),Y=lo(1),X2=hi(0),Y2=hi(1);
  const see=(l,g=12)=>l.filter(({b})=>b[2]+g>X&&b[0]-g<X2&&b[3]+g>Y&&b[1]-g<Y2);
@@ -492,7 +492,7 @@ function paint3(c,k,u,VX,VY,X,Y,X2,Y2,base,B){
   const a=o.z0*UP,b=o.z1*UP;
   for(const[x1,y1,x2,y2,n]of o.side){c.fillStyle=n>.75?o.s2:o.s1;c.beginPath();c.moveTo(x1,y1-a);c.lineTo(x2,y2-a);c.lineTo(x2,y2-b);c.lineTo(x1,y1-b);c.fill()}
   c.setTransform(k*PA,k*PB,k*PC,k*PD,-VX*k,(-VY-b)*k);c.fillStyle=o.top;c.fill(o.p);if(o.bd?.low)stripe(c,o.bd.a);c.strokeStyle=o.bd?.tb?MAP.tbe:o.box?'rgba(120,80,10,.45)':'rgba(120,130,145,.8)';c.lineWidth=o.box?Math.max(.15,.4*u):Math.max(.25,.9*u);c.stroke(o.p)}}
-function place(){const f=done.u/vb.u,w=done.w,h=done.h,[mx,my]=prj(done.x-vb.x,done.y-vb.y);cv.style.transform=(DR?`translate(${w/2}px,${h/2}px) rotate(${DR}rad) translate(${-w/2}px,${-h/2}px) `:'')+`translate(${w/2-w*OV/2*f+mx/vb.u}px,${h/2-h*OV/2*f+my/vb.u}px) scale(${f})`}
+function place(){const f=done.u/vb.u,w=done.w,h=done.h,[mx,my]=prj(done.x-vb.x,done.y-vb.y);cv.style.transform=(DR?`translate(${w/2}px,${h/2}px) rotate(${DR}rad) translate(${-w/2}px,${-h/2}px) `:'')+`translate(${w/2-cvz(w,h)[0]/2*f+mx/vb.u}px,${h/2-cvz(w,h)[1]/2*f+my/vb.u}px) scale(${f})`}
 let frameReq=0,first=true;
 function refresh(){const m=$('#map'),b=$('.mapbox .clip');if(!b)return;if(cv.parentNode!==b)b.prepend(cv);
  const same=done&&done.w===m.clientWidth&&done.h===m.clientHeight;if(!same){paint();return}

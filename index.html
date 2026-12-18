@@ -658,7 +658,8 @@ document.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p||
   if(gest){let da=Math.atan2(e.clientY-q[1],e.clientX-q[0])-Math.atan2(p[1]-q[1],p[0]-q[0]);da=((da+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;gest.acc+=da;if(!gest.on&&Math.abs(gest.acc)>.14)gest.on=1;else if(gest.on){DR+=da;visDR()}}}
  pts.set(e.pointerId,[e.clientX,e.clientY])});
 const nv=a=>{a=((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return Math.abs(a)<.1?0:a};
-const visDR=()=>{const m=$('#map');if(m)m.style.transform=DR?`rotate(${DR}rad)`:'';const k=$('[data-nord] svg');if(k)k.style.transform=`rotate(${ROT+DR}rad)`;if(done)place()};
+// mørkt tema demper kartet med bakgrunnen på #map; mens kartet vris flyttes dempingen til lerretet, ellers blir den en skjev mørk firkant
+const visDR=()=>{const m=$('#map');if(m){if(DR){if(m.dataset.dim===undefined){const a=getComputedStyle(m).backgroundColor.match(/[\d.]+/g);m.dataset.dim=a&&a.length>3?a[3]:'0'}m.style.background='transparent';cv.style.filter=+m.dataset.dim?`brightness(${1-m.dataset.dim})`:''}else{m.style.background='';cv.style.filter='';delete m.dataset.dim}m.style.transform=DR?`rotate(${DR}rad)`:''}else cv.style.filter='';const k=$('[data-nord] svg');if(k)k.style.transform=`rotate(${ROT+DR}rad)`;if(done)place()};
 function vri(a){DR=0;gest=null;ROT=nv(a);try{localStorage.setItem('kartvri',ROT)}catch{}setLook(look);col=null;done=null;visDR();draw()}
 const drop=e=>{if(!pts.delete(e.pointerId))return;if(pts.size<2&&gest){const d=DR;gest=null;if(d)vri(ROT+d)}if(pts.size)return;const{o,g,to}=drag||{};drag=null;
  if(e.type==='pointercancel'){draw();return}

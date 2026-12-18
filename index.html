@@ -606,6 +606,20 @@ function go(t,u,meny){if(meny)vei=[];else if(t!==tab||(u||'')!==sub)vei.push(ste
 function tilbake(){if($('#q').value||sok){$('#q').value='';sok=false;draw();return true}document.body.classList.remove('full');
  const f=vei.pop();if(f){settInn(f.tab,f.sub);$('#main').scrollTop=f.y;return true}if(tab==='hjem')return false;settInn(sub?tab:LT[tab]?'guider':'hjem');$('#main').scrollTop=0;return true}
 const rediger=v=>{editing=v;$('#edit').setAttribute('aria-pressed',v);document.body.classList.toggle('red',v)};
+// Del notater og egne endringer som tekst, så de kan sendes videre (for eksempel til Claude)
+const naer=o=>{let b=null,d=1e9;for(const p of items.values()){if(p===o||p.deleted||!p.name||p.kind==='note'||!hasXY(p))continue;const e=Math.hypot(p.x-o.x,p.y-o.y);if(e<d){d=e;b=p}}return b?`, ${Math.round(d)} m fra ${b.name}`:''};
+const plass=o=>hasXY(o)?`Plass på kartet: x ${Math.round(o.x)}, y ${Math.round(o.y)}${naer(o)}`:'';
+function delTekst(){
+ const eg=[...items.values()].filter(o=>o!==base.get(o.id)),no=eg.filter(o=>o.kind==='note'),an=eg.filter(o=>o.kind!=='note');
+ const v=window.AndroidApp?.version?.(),L=[`Notater og endringer fra Maritim Truck${v?', versjon 1.'+v:''}. Kartet er i meter.`];
+ no.forEach((o,i)=>{L.push('',`${i+1}. ${o.sort||'Notat'}${o.done?' (ferdig)':''}${o.deleted?' (slettet)':''}${o.name?': '+o.name:''}`);if(o.text)L.push(o.text);if(o.svar)L.push('Svar: '+o.svar);const q=plass(o);if(q)L.push(q);if((o.photos||[]).length)L.push(`${o.photos.length} bilde(r) ligger på telefonen`)});
+ if(an.length){L.push('','Andre endringer:');an.forEach(o=>{const f=F[o.kind];L.push('',`- ${f?.[0]||o.kind}${o.deleted?' (slettet)':''}: ${o.name||o.id}`);if(!o.deleted)(f?.[1]||[]).forEach(([k,t])=>{if(k==='name'||o[k]==null||o[k]==='')return;let x=o[k];if(k==='type'&&PT[x])x=PT[x][0];L.push(`  ${t}: ${x}`)});const q=plass(o);if(q)L.push('  '+q)})}
+ if(!no.length&&!an.length)L.push('','Ingen notater eller endringer ennå.');
+ return L.join('\n')}
+async function delNot(){const t=delTekst();
+ if(typeof window.AndroidApp?.shareText==='function'){window.AndroidApp.shareText(t);return}
+ try{if(navigator.share){await navigator.share({title:'Notater fra Maritim Truck',text:t});return}}catch(e){if(e?.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(t);toast('Notatene er kopiert. Lim dem inn i chatten.')}catch{toast('Kunne ikke dele notatene.')}}
 function toast(s,undo){clearTimeout(tt);const t=$('#toast');t.textContent=s;if(undo){const b=document.createElement('button');b.textContent='Angre';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,undo?9000:5000)}
 async function save(o){const old=items.get(o.id);items.set(o.id,o);draw();
  try{await db.doc('items/'+o.id).set(o);return true}catch(e){if(old)items.set(o.id,old);else items.delete(o.id);draw();toast('Endringen ble ikke lagret. Sjekk nettet, og at du har redigeringstilgang.');return false}}
@@ -689,7 +703,7 @@ function ryddNavn(){const m=$('#map');if(!m)return;const L=[...m.querySelectorAl
 let nf='Åpne';
 card.note=o=>`<div class="row"><div class="top"><div><h3>${esc(o.name)}</h3><span class="ex">${esc(o.sort||'Notat')}${o.done?' · ferdig':''}</span></div></div>${o.text&&o.text!==o.name?`<p class="lin">${esc(o.text)}</p>`:''}${bilder(o,false)}${o.svar?`<p class="lin svar"><b>Svar:</b> ${esc(o.svar)}</p>`:''}<div class="acts"><button data-go="${esc(o.id)}">Vis i kartet</button>${db?`<button data-edit="${esc(o.id)}">${o.sort==='Spørsmål'&&!o.svar?'Svar eller endre':'Endre'}</button><button data-ferdig="${esc(o.id)}">${o.done?'Åpne igjen':o.sort==='Spørsmål'?'Merk som besvart':'Merk som ferdig'}</button>`:''}</div></div>`;
 V.notater=()=>{const l=all('note'),a=l.filter(o=>nf==='Alle'||!!o.done===(nf==='Ferdige')).sort((a,b)=>!!a.done-!!b.done||(b.sort==='Spørsmål')-(a.sort==='Spørsmål')||abc(a,b));
- return`<h2>Notater</h2><p class="lead">Forklaringer og spørsmål du har satt på kartet. Spørsmål står først.</p>${db?'<button class="add" data-nynotat="1">Nytt notat</button>':''}<div class="chips">${['Åpne','Ferdige','Alle'].map(k=>`<button data-nf="${k}" aria-pressed="${k===nf}">${k} ${l.filter(o=>k==='Alle'||!!o.done===(k==='Ferdige')).length}</button>`).join('')}</div>`+(a.length?cols('note',a):`<p>${l.length?'Ingen notater her.':'Du har ingen notater ennå.'+(db?' Trykk Nytt notat, og så på stedet i kartet.':'')}</p>`)};
+ return`<h2>Notater</h2><p class="lead">Forklaringer og spørsmål du har satt på kartet. Spørsmål står først.</p>${db?'<button class="add" data-nynotat="1">Nytt notat</button>':''}<button class="add" data-delnot="1">Send notater til Claude</button><div class="chips">${['Åpne','Ferdige','Alle'].map(k=>`<button data-nf="${k}" aria-pressed="${k===nf}">${k} ${l.filter(o=>k==='Alle'||!!o.done===(k==='Ferdige')).length}</button>`).join('')}</div>`+(a.length?cols('note',a):`<p>${l.length?'Ingen notater her.':'Du har ingen notater ennå.'+(db?' Trykk Nytt notat, og så på stedet i kartet.':'')}</p>`)};
 // ---------- Første dag: avkryssingen ligger bare på denne telefonen
 const les=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},skriv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let gjort=new Set(les('sjekk',[]));
@@ -770,8 +784,8 @@ const posAv=()=>{if(posId!=null)navigator.geolocation.clearWatch(posId);posId=nu
 const posPaa=()=>{posId=navigator.geolocation.watchPosition(visPos,e=>{if(e.code===3&&meg)return;posAv();toast(e.code===1?'Appen har ikke lov til å se posisjonen. Du kan slå det på i innstillingene til telefonen.':'Fant ikke posisjonen. Slå på posisjon på telefonen, og prøv ute under åpen himmel.')},{enableHighAccuracy:true,maximumAge:5000,timeout:30000});draw();toast('Leter etter posisjonen din …')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&posId!=null)posAv()});
 // ---------- Trykk på det nye
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-nf],[data-nynotat],[data-ferdig],[data-nullstill],[data-til],[data-quiz],[data-svar],[data-neste],[data-pos]');if(!b)return;const d=b.dataset;
- if(d.nf){nf=d.nf;draw()}else if(d.nynotat){noteMode='note';go('kart');$('#map')?.scrollIntoView({block:'center'})}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-delnot],[data-nf],[data-nynotat],[data-ferdig],[data-nullstill],[data-til],[data-quiz],[data-svar],[data-neste],[data-pos]');if(!b)return;const d=b.dataset;
+ if(d.delnot)delNot();else if(d.nf){nf=d.nf;draw()}else if(d.nynotat){noteMode='note';go('kart');$('#map')?.scrollIntoView({block:'center'})}
  else if(d.ferdig){const o=items.get(d.ferdig);if(await save({...o,done:!o.done}))toast(o.done?'Notatet er åpent igjen.':'Flyttet til Ferdige.',()=>save(o))}
  else if(d.nullstill){const f=gjort;gjort=new Set();skriv('sjekk',[]);draw();toast('Listen er nullstilt.',()=>{gjort=f;skriv('sjekk',[...f]);draw()})}
  else if(d.til){if(d.til==='steder'){steder=true;go('kart')}else if(d.til==='pmote'){show('pmote');go('kart');zoomTo()}else if(d.til==='kart'){steder=false;sel='';setMt(true);vb=null;go('kart')}else go(d.til)}

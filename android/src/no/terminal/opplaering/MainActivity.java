@@ -295,6 +295,12 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void exportData(String s) {
       runOnUiThread(() -> { pending = s; start(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, "maritim-truck-innhold.zip"), EXPORT); });
     }
+    @JavascriptInterface public void shareText(String s) {
+      runOnUiThread(() -> {
+        Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "Notater fra Maritim Truck").putExtra(Intent.EXTRA_TEXT, s);
+        try { startActivity(Intent.createChooser(i, "Send notater")); } catch (ActivityNotFoundException e) { }
+      });
+    }
     @JavascriptInterface public void setBar(int r, int g, int b) {
       runOnUiThread(() -> { int c = Color.rgb(r & 255, g & 255, b & 255); bars.setBackgroundColor(c); getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c); });
     }
